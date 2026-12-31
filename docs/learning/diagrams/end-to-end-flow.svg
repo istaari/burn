@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Inter, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E293B"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1200" height="760" fill="#F8FAFC"/>
+
+  <!-- Title -->
+  <text x="600" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="#1E293B">End-to-End Trace: Float Tensor Addition (lhs + rhs)</text>
+
+  <!-- Row 1 (y=110..194) -->
+  <rect x="50" y="110" width="210" height="84" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="155" y="144" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">
+    <tspan x="155" dy="0">1. User Code</tspan>
+    <tspan x="155" dy="22" font-weight="400" fill="#1D4ED8">let out = lhs + rhs;</tspan>
+  </text>
+
+  <rect x="315" y="110" width="230" height="84" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="430" y="144" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">
+    <tspan x="430" dy="0">2. Tensor::add</tspan>
+    <tspan x="430" dy="22" font-weight="400" fill="#1D4ED8">Shape &amp; dtype check</tspan>
+  </text>
+
+  <rect x="600" y="110" width="230" height="84" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+  <text x="715" y="144" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">
+    <tspan x="715" dy="0">3. Float::add</tspan>
+    <tspan x="715" dy="22" font-weight="400" fill="#0F766E">Unwrap BridgeTensor</tspan>
+  </text>
+
+  <rect x="885" y="110" width="265" height="84" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+  <text x="1017" y="144" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">
+    <tspan x="1017" dy="0">4. Dispatch::float_add</tspan>
+    <tspan x="1017" dy="22" font-weight="400" fill="#0F766E">Merge autodiff context</tspan>
+  </text>
+
+  <!-- Row 1 Arrows -->
+  <path d="M 260 152 L 307 152" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 545 152 L 592 152" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 830 152 L 877 152" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Row 2 (y=310..394) -->
+  <rect x="885" y="310" width="265" height="84" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+  <text x="1017" y="344" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">
+    <tspan x="1017" dy="0">5. Autodiff::float_add</tspan>
+    <tspan x="1017" dy="22" font-weight="400" fill="#0F766E">Record Add tape step</tspan>
+  </text>
+
+  <rect x="475" y="310" width="310" height="84" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+  <text x="630" y="344" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">
+    <tspan x="630" dy="0">6a. Fusion::float_add</tspan>
+    <tspan x="630" dy="22" font-weight="400" fill="#0F766E">Queue OperationIr on stream</tspan>
+  </text>
+
+  <rect x="50" y="310" width="280" height="84" rx="8" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+  <text x="190" y="344" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">
+    <tspan x="190" dy="0">6b. Flex::float_add</tspan>
+    <tspan x="190" dy="22" font-weight="400" fill="#B45309">Run CPU binary_op</tspan>
+  </text>
+
+  <!-- Row 1 -> Row 2 -->
+  <path d="M 1017 194 L 1017 302" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 5 -> 6a (CubeCL fused path) -->
+  <path d="M 885 352 L 793 352" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="802" y="324" width="70" height="20" rx="4" fill="#F8FAFC"/>
+  <text x="837" y="338" text-anchor="middle" font-size="12" fill="#1E293B">Cube</text>
+
+  <!-- 5 -> 6b (Flex CPU bypass lane at y=252) -->
+  <path d="M 960 310 L 960 252 L 190 252 L 190 302" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="505" y="240" width="140" height="22" rx="4" fill="#F8FAFC"/>
+  <text x="575" y="255" text-anchor="middle" font-size="12" fill="#1E293B">Flex CPU path</text>
+
+  <!-- Row 3 (y=520..604) -->
+  <rect x="760" y="520" width="270" height="84" rx="8" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+  <text x="895" y="554" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">
+    <tspan x="895" dy="0">burn-cubecl-fusion</tspan>
+    <tspan x="895" dy="22" font-weight="400" fill="#B45309">Compile fused kernel</tspan>
+  </text>
+
+  <rect x="420" y="520" width="270" height="84" rx="8" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+  <text x="555" y="554" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">
+    <tspan x="555" dy="0">CubeBackend::float_add</tspan>
+    <tspan x="555" dy="22" font-weight="400" fill="#B45309">Launch GPU/CPU kernel</tspan>
+  </text>
+
+  <rect x="50" y="520" width="280" height="84" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="190" y="554" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">
+    <tspan x="190" dy="0">7. Return Tensor&lt;2&gt;</tspan>
+    <tspan x="190" dy="22" font-weight="400" fill="#1D4ED8">Wrap Dispatch &amp; Bridge</tspan>
+  </text>
+
+  <!-- 6a -> burn-cubecl-fusion (fused) -->
+  <path d="M 700 394 L 700 458 L 895 458 L 895 512" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="765" y="446" width="60" height="22" rx="4" fill="#F8FAFC"/>
+  <text x="795" y="461" text-anchor="middle" font-size="12" fill="#1E293B">fused</text>
+
+  <!-- 6a -> CubeBackend (unfused fallback) -->
+  <path d="M 555 394 L 555 512" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="505" y="446" width="100" height="22" rx="4" fill="#F8FAFC"/>
+  <text x="555" y="461" text-anchor="middle" font-size="12" fill="#1E293B">unfused</text>
+
+  <!-- burn-cubecl-fusion -> CubeBackend -->
+  <path d="M 760 562 L 698 562" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- CubeBackend -> 7. Return -->
+  <path d="M 420 562 L 338 562" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 6b -> 7. Return -->
+  <path d="M 190 394 L 190 512" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Legend (y=672..700) -->
+  <rect x="230" y="672" width="18" height="18" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+  <text x="258" y="686" font-size="12" fill="#1E293B">Public Tensor API</text>
+
+  <rect x="470" y="672" width="18" height="18" rx="4" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+  <text x="498" y="686" font-size="12" fill="#1E293B">Bridge, Dispatch &amp; Decorators</text>
+
+  <rect x="760" y="672" width="18" height="18" rx="4" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+  <text x="788" y="686" font-size="12" fill="#1E293B">Backend Execution</text>
+</svg>
